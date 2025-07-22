@@ -1,20 +1,19 @@
-import './env';
 import 'reflect-metadata';
 import { useContainer, useExpressServer } from 'routing-controllers';
 import { Container } from 'typedi';
-import * as express from 'express';
-import * as pkg from 'express/package.json';
-import * as os from 'os';
-import * as cors from 'cors';
-import * as compression from 'compression';
-import * as morgan from 'morgan';
+import express from 'express';
+import pkg from 'express/package.json';
+import os from 'os';
+import cors from 'cors';
+import compression from 'compression';
+import morgan from 'morgan';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { ErrorMiddleware } from '@/middlewares/ErrorMiddleware';
 import { httpLogger } from '@/utils/log4js';
 import { getNetworkAddresses } from '@/utils/net';
 
-function main() {
+async function main() {
   useContainer(Container);
 
   const app = express();
@@ -35,7 +34,7 @@ function main() {
     );
 
   useExpressServer(app, {
-    controllers: [__dirname + '/controllers/*.js'],
+    controllers: [__dirname + '/controllers/*.js', __dirname + '/controllers/*.ts'],
     middlewares: [ErrorMiddleware],
     interceptors: [],
     defaultErrorHandler: false,

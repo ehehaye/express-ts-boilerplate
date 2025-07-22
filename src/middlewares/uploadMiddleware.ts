@@ -1,9 +1,11 @@
-import * as path from 'node:path';
-import * as multer from 'multer';
+import path from 'path';
+import multer from 'multer';
 import { type Options } from 'multer';
 import { Request, Response, NextFunction } from 'express';
 import { v6 as uuid } from 'uuid';
 import { BadArgusException } from '@/exceptions/BadArgusException';
+
+const UPLOAD_DIR = path.join(__dirname, '..', '..', process.env.UPLOAD_DIR);
 
 const TYPES_IMAGE = ['image/jpeg', 'image/png', 'image/gif', 'image/svg+xml', 'image/webp'];
 const ALLOWED_TYPES = [...TYPES_IMAGE, 'text/markdown', 'application/pdf', 'text/plain'];
@@ -29,7 +31,7 @@ const filter =
 
 const defaultMulterOptions: Options = {
   storage: multer.diskStorage({
-    destination: process.env.UPLOAD_DIR,
+    destination: UPLOAD_DIR,
     filename: (req, file, cb) => cb(null, `${uuid()}${path.extname(file.originalname)}`),
   }),
   limits: {
@@ -78,7 +80,7 @@ const uploadMiddleware = (multerOptions: Pick<Options, 'fileFilter' | 'limits'>)
         filename: file.filename,
         mimetype: file.mimetype,
         size: file.size,
-        path: path.relative(process.env.UPLOAD_DIR, file.path),
+        path: path.relative(UPLOAD_DIR, file.path),
       };
 
       next();

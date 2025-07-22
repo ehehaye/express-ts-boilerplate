@@ -18,8 +18,15 @@ A TS express boilerplate using typedi and routing-controllers.
 ```bash
 git clone https://github.com/ehehaye/express-ts-boilerplate.git
 cd express-ts-boilerplate
-pnpm i
-pnpm dev
+bun install
+bun run dev
+```
+
+## Build & Start
+
+```bash
+bun run build
+bun run start
 ```
 
 ## API Example
@@ -39,8 +46,6 @@ More use DTO to verify incoming data.
 ```text
 ├── bundle ------------------- TS output dir
 ├── logs --------------------- log4js output dir
-├── nodemon.json
-├── package-lock.json
 ├── package.json
 ├── shell -------------------- Start script
 ├── src
@@ -62,3 +67,4 @@ More use DTO to verify incoming data.
 - [typedi](https://github.com/typestack/typedi)
 - [multer](https://github.com/expressjs/multer)
 - [express](https://expressjs.com/)
+- [bun](https://bun.sh/)
