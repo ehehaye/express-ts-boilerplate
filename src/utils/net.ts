@@ -1,5 +1,6 @@
 import os from 'os';
 
+/** 收集所有非回环的 IPv4 地址，用于启动日志展示局域网访问入口。 */
 export function getNetworkAddresses() {
   const addresses = [];
   const interfaces = os.networkInterfaces();
