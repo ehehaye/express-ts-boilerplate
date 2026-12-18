@@ -8,8 +8,10 @@
   "main": "bundle/index.js",
   "scripts": {
     "dev": "bun --watch --inspect run src/index.ts",
-    "build": "tsc && tsc-alias",
+    "clean": "node -e \"require('node:fs').rmSync('bundle', { recursive: true, force: true })\"",
+    "build": "bun run clean && tsc && tsc-alias",
     "start": "bun run --define process.env.NODE_ENV:\"'production'\" bundle/index.js",
+    "start:node": "NODE_ENV=production node bundle/index.js",
     "lint": "eslint src tests",
     "lint:fix": "eslint src tests --fix",
     "test": "bun test tests"

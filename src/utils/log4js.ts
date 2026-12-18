@@ -33,3 +33,7 @@ log4js.configure({
 export const logger = log4js.getLogger('default');
 export const httpLogger = log4js.getLogger('http');
 export const errorLogger = log4js.getLogger('error');
+
+export function shutdownLogging(): Promise<void> {
+  return new Promise(resolve => log4js.shutdown(() => resolve()));
+}

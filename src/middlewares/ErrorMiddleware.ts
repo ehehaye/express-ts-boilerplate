@@ -15,11 +15,12 @@ export class ErrorMiddleware implements ExpressErrorMiddlewareInterface {
 
     errorLogger.error(inspect(error, { showHidden: false, depth: null }));
 
-    res.status(error.httpCode || 500).json({
-      message: error.message || 'Internal error',
-      errors: error.errors,
-    });
+    const status = error.httpCode || 500;
+    const isOperational = status < 500;
 
-    next(error);
+    res.status(status).json({
+      message: isOperational ? error.message || 'Invalid request' : 'Internal error',
+      errors: isOperational ? error.errors : undefined,
+    });
   }
 }

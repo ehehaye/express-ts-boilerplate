@@ -1,70 +1,86 @@
 # express-ts-boilerplate
 
-A TS express boilerplate using typedi and routing-controllers.
+基于 Express 5、TypeScript、typedi 与 routing-controllers 的轻量 API 脚手架。开发与生产默认使用 Bun，构建产物同时兼容 Node.js 22+ 的 ESM 运行时。
 
-## Pre-configuration
+## 特性
 
-- Dotenv support
-- Commonly used middlewares
-  - CORS
-  - DDos protection
-  - Gzip
-  - HTTP log
-  - Global error handler
-  - Attachment upload
+- 依赖注入（typedi）与装饰式路由（routing-controllers）
+- DTO 校验（class-validator）与白名单过滤
+- 单文件上传（multer，内存缓冲 + 文件头校验后落盘）
+- CORS、Gzip、Helmet、限流、Morgan/Log4js 日志
+- 全局错误处理、`/health` 健康检查、SIGINT/SIGTERM 优雅退出
+- Bun 单元测试与端到端冒烟测试
 
-## Dev
+## 环境要求
+
+- Bun >= 1.0（开发与构建）
+- Node.js >= 22（可选，用于运行 `bundle/index.js`）
+
+## 快速开始
 
 ```bash
-git clone https://github.com/ehehaye/express-ts-boilerplate.git
-cd express-ts-boilerplate
 bun install
-bun run dev
+bun run dev        # http://localhost:9000/health
 ```
 
-## Build & Start
+## 构建与运行
 
 ```bash
-bun run build
-bun run start
+bun run build      # 先清空 bundle，再 tsc + tsc-alias
+bun run start      # Bun 运行生产产物
+bun run start:node # Node.js 运行同一份 ESM 产物
 ```
 
-## API Example
+## 验证
 
-- POST [localhost:9000/files/upload/md](./src/controllers/FilesController.ts)
+```bash
+bun run test       # 单元测试 + 上传端到端测试
+bun run lint       # ESLint 9 扁平配置
+bun run lint:fix
+```
 
-## Notes
+## 环境变量
 
-You are supposed to import database configuration and logic by yourself.
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `PORT` | `9000` | 监听端口，必须是 0-65535 的整数 |
+| `UPLOAD_DIR` | `uploads` | 上传目录，相对路径按工作目录解析，启动时校验可写 |
+| `NODE_ENV` | `development` | `development` 时日志级别为 debug |
+| `CORS_ORIGIN` | 未设置 | 逗号分隔的允许来源；未设置时允许任意来源 |
 
-It's recommended to process DB Logic in Services instead of Controllers.
+Bun 会自动加载 `.env` / `.env.local` / `.env.<NODE_ENV>`。
 
-More use DTO to verify incoming data.
+## API
 
-## Structure
+- `GET /health` → `{ "status": "ok" }`，不计入限流
+- `POST /files/upload/md`：multipart 字段名 `file`，仅接受 Markdown 文本。成功返回文件元数据；类型不符、内容伪造、缺少字段或多余字段均返回 400。
+
+## 安全说明
+
+- 允许类型以文件头（magic bytes）二次校验，客户端声明的 `Content-Type` 不可单独信任。
+- SVG 不在允许列表中，避免上传内容被直接浏览时产生 XSS。
+- 文件名由 UUID + 基于 MIME 的固定扩展名生成，不使用用户提供的文件名拼接路径。
+- 限流默认 100 次 / 15 分钟 / IP，使用 `RateLimit` 响应头。部署在反向代理后请按实际拓扑配置 `trust proxy`。
+
+## 目录结构
 
 ```text
-├── bundle ------------------- TS output dir
-├── logs --------------------- log4js output dir
-├── package.json
-├── shell -------------------- Start script
-├── src
-│   ├── controllers ---------- MVC - Controllers
-│   ├── dto ------------------ Data Transfer Object
-│   ├── exceptions ----------- Custom exceptions
-│   ├── index.ts ------------- Entry file
-│   ├── middlewares ---------- Express middlewares
-│   ├── services ------------- MVC - Services
-│   ├── utils ---------------- TS functions
-├── uploads ------------------ Attachment upload dir
-├── tsconfig.json
-└── types
+bundle/                 构建产物（构建前自动清理）
+logs/                   Log4js 输出
+src/
+├── config/             环境变量与启动校验
+├── controllers/        MVC 控制器
+├── dto/                数据传输对象与校验
+├── exceptions/         业务异常
+├── middlewares/        上传与错误处理中间件
+├── services/           业务逻辑
+├── utils/              日志、网络、文件类型工具
+└── index.ts            应用装配与启动入口
+tests/                  Bun 测试
+types/                  环境类型声明
+uploads/                上传落盘目录
 ```
 
-## References
+## 扩展建议
 
-- [routing-controllers](https://github.com/typestack/routing-controllers)
-- [typedi](https://github.com/typestack/typedi)
-- [multer](https://github.com/expressjs/multer)
-- [express](https://expressjs.com/)
-- [bun](https://bun.sh/)
+目前 `FilesService.save()` 负责把已校验的文件写入 `UPLOAD_DIR`。接入数据库或对象存储时，建议在该 Service 层替换持久化实现，并补充删除旧文件、重复检测与访问授权。

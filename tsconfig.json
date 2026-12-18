@@ -2,31 +2,25 @@
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",
-    "moduleResolution": "node",
+    "moduleResolution": "Bundler",
     "resolveJsonModule": true,
     "sourceMap": true,
     "outDir": "./bundle",
     "strict": true,
     "baseUrl": ".",
-    "rootDirs": [
-      "./"
-    ],
     "paths": {
-      "@/*":["./src/*"]
-    },  
+      "@/*": ["./src/*"]
+    },
     "allowSyntheticDefaultImports": true,
     "forceConsistentCasingInFileNames": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
-    "strictPropertyInitialization": false,
     "skipLibCheck": true,
     "esModuleInterop": true
   },
-  "include": [
-    "src/**/*",
-    "types/**/*"
-  ],
-  "exclude": [
-    "node_modules"
-  ]
+  "include": ["src/**/*", "types/**/*"],
+  "exclude": ["node_modules"],
+  "tsc-alias": {
+    "resolveFullPaths": true
+  }
 }

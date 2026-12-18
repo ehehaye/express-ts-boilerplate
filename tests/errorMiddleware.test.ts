@@ -58,11 +58,11 @@ describe('ErrorMiddleware', () => {
     expect(response.body).toEqual({ message: 'Invalid arguments', errors });
   });
 
-  test('falls back to 500 for unknown errors', () => {
+  test('hides internal error details for 5xx responses', () => {
     const response = createResponse();
-    run(new InternalServerError('boom'), response);
+    run(new InternalServerError('database password leaked'), response);
 
     expect(response.statusCode).toBe(500);
-    expect((response.body as { message: string }).message).toBe('boom');
+    expect(response.body).toEqual({ message: 'Internal error', errors: undefined });
   });
 });
