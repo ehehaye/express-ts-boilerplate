@@ -11,7 +11,7 @@ export class ErrorMiddleware implements ExpressErrorMiddlewareInterface {
   error(error: any, req: Request, res: Response, next: NextFunction) {
     // https://github.com/typestack/routing-controllers/issues/630
     // https://github.com/typestack/routing-controllers/issues/288
-    if (res.headersSent) return;
+    if (res.headersSent) return next(error);
 
     errorLogger.error(inspect(error, { showHidden: false, depth: null }));
 

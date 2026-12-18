@@ -6,6 +6,7 @@ export class BadArgusException extends BadRequestError {
 
   constructor(errors: ValidationError[] = [], message = 'Invalid arguments') {
     super(message);
+    Object.setPrototypeOf(this, BadArgusException.prototype);
     this.errors = errors;
   }
 

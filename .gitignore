@@ -32,3 +32,6 @@ dist-ssr
 # files
 uploads/*
 !uploads/.gitkeep
+
+# local agent data
+.workbuddy/

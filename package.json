@@ -7,11 +7,12 @@
   "license": "MIT",
   "main": "bundle/index.js",
   "scripts": {
-    "dev": "bun --watch run src/index.ts",
+    "dev": "bun --watch --inspect run src/index.ts",
     "build": "tsc && tsc-alias",
     "start": "bun run --define process.env.NODE_ENV:\"'production'\" bundle/index.js",
     "lint": "eslint --ext .js,.ts ./src",
-    "lint:fix": "eslint --ext .js,.ts ./src --fix"
+    "lint:fix": "eslint --ext .js,.ts ./src --fix",
+    "test": "bun test tests"
   },
   "type": "module",
   "engines": {
