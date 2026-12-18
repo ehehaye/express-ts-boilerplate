@@ -13,8 +13,7 @@ const validDto = () =>
     category: 'md',
   });
 
-const propertiesInError = async (dto: FileDto) =>
-  (await validate(dto)).map(error => error.property).sort();
+const propertiesInError = async (dto: FileDto) => (await validate(dto)).map(error => error.property).sort();
 
 describe('FileDto', () => {
   test('accepts a complete file payload', async () => {

@@ -59,9 +59,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   server?.kill();
-  await Promise.all(
-    uploadedFiles.map(filename => unlink(join(projectRoot, 'uploads', filename)).catch(() => {})),
-  );
+  await Promise.all(uploadedFiles.map(filename => unlink(join(projectRoot, 'uploads', filename)).catch(() => {})));
 });
 
 describe('POST /files/upload/md (end to end)', () => {

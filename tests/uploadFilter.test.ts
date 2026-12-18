@@ -6,8 +6,11 @@ type FilterCallback = (error?: Error | null, accept?: boolean) => void;
 
 const runFilter = (types: string[], mimetype: string) =>
   new Promise<{ error?: Error | null; accept?: boolean }>(resolve => {
-    filter(types)({} as never, { mimetype } as never, ((error, accept) =>
-      resolve({ error, accept })) as FilterCallback);
+    filter(types)(
+      {} as never,
+      { mimetype } as never,
+      ((error, accept) => resolve({ error, accept })) as FilterCallback,
+    );
   });
 
 describe('upload file filter', () => {
